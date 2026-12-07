@@ -1,0 +1,6 @@
+ID, Space_name, Capacity. Type,SpaceType
+Q101, Library Quiet Room 1, 1, QUIET
+Q102, Library Quiet Room 2, 1, QUIET
+Q103, Room C106, 1, QUIET
+G201, Group Study Room 1, 6, GROUP
+G202, Group Study Room 2, 8, GROUP
