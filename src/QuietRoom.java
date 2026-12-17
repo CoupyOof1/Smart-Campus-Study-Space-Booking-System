@@ -8,4 +8,9 @@ public class QuietRoom extends StudySpace {
     public String getRoomType() {
         return "Quiet Room";
     }
+
+    @Override
+    public String getTypeCode() {                    // QuietRoom version
+        return "QUIET";
+    }
 }

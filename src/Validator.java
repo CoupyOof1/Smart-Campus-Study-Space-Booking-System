@@ -70,4 +70,58 @@ public class Validator {
         }
     }
 
+    // Account name: letters, spaces, hyphens and apostrophes
+    public static String validateName(String input) throws ValidationException {
+        if (input == null || !input.trim().matches("[A-Za-z][A-Za-z' -]{1,29}")) {  // 2-30 characters, starts with a letter
+            throw new ValidationException("Name must be 2-30 letters (spaces, hyphens and apostrophes allowed).");
+        }
+        return input.trim();                                 // clean value
+    }
+
+    // Password: 6-20 characters, no spaces or commas (a comma would corrupt the CSV)
+    public static String validatePassword(String input) throws ValidationException {
+        if (input == null || !input.matches("[^,\\s]{6,20}")) {  // any characters except commas and whitespace
+            throw new ValidationException("Password must be 6-20 characters with no spaces or commas.");
+        }
+        return input;                                        // passwords are not trimmed or altered
+    }
+
+    // New study space ID
+    public static String validateNewSpaceId(String input) throws ValidationException {
+        if (input == null || !input.trim().matches("[A-Za-z0-9]{3,10}")) {  // 3-10 letters or digits
+            throw new ValidationException("Space ID must be 3-10 letters or digits (e.g. L301).");
+        }
+        return input.trim().toUpperCase();                   // IDs are stored in upper case
+    }
+
+    // Study space name: no commas
+    public static String validateSpaceName(String input) throws ValidationException {
+        if (input == null || !input.trim().matches("[A-Za-z0-9][A-Za-z0-9 '-]{2,39}")) {  // 3-40 characters
+            throw new ValidationException("Space name must be 3-40 letters, digits or spaces (no commas).");
+        }
+        return input.trim();                                 // clean value
+    }
+
+    // Capacity: a whole number from 1 to 50
+    public static Integer validateCapacity(String input) throws ValidationException {
+        try {                                                // parsing can fail
+            int capacity = Integer.parseInt(input.trim());   // text to number
+            if (capacity < 1 || capacity > 50) {             // sensible limits
+                throw new ValidationException("Capacity must be between 1 and 50.");
+            }
+            return capacity;                                 // valid
+        } catch (NumberFormatException | NullPointerException e) {  // not a number
+            throw new ValidationException("Capacity must be a whole number.");
+        }
+    }
+
+    // Space type: QUIET or GROUP
+    public static String validateSpaceType(String input) throws ValidationException {
+        String type = (input == null) ? "" : input.trim().toUpperCase();  // normalise
+        if (!type.equals("QUIET") && !type.equals("GROUP")) {  // only known types
+            throw new ValidationException("Type must be QUIET or GROUP.");
+        }
+        return type;                                         // valid
+    }
+
 }

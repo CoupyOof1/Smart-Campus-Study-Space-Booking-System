@@ -18,9 +18,9 @@ public class Server {
             return;
         }
 
-        int port;               // Holding port number
-        BookingManager manager; // Shared manager
-
+        int port;                      // Holding port number
+        BookingManager manager;        // Shared manager
+        AccountManager accountManager; // Shared account manager
         try {
             port = Integer.parseInt(args[0]);
         } catch (NumberFormatException e) {
@@ -30,6 +30,7 @@ public class Server {
 
         try {
             manager = new BookingManager(new BookingRepository("bookings.csv"), new SpaceRepository("src/studyspace.csv"));
+            accountManager = new AccountManager(new AccountRepository("src/account.csv"));
         } catch (IOException e) {
             System.out.println("Could not start the system: " + e.getMessage());
             return;
@@ -45,10 +46,10 @@ public class Server {
             System.out.println("Server: listening on port: "+port); // Informing user that server is ready.
             while (true) {
                 Socket socket = serverSocket.accept();
-                pool.execute(new ClientHandler(socket, manager));
+                pool.execute(new ClientHandler(socket, manager, accountManager));
             }
         } catch (IOException e) {
-            System.out.println("Error: Server error +"+e.getMessage());
+            System.out.println("Error: Server error"+e.getMessage());
         } finally {
             pool.shutdown();
         }

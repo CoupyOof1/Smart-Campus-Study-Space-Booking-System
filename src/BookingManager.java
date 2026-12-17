@@ -13,9 +13,11 @@ public class BookingManager {
     private final Map<String, StudySpace> lookup_spaces = new LinkedHashMap<>(); // SPACE ID = Study space lookup
     private final List<Booking> confirmed_booking = new ArrayList<>();           // List for clash checks
     private final BookingRepository repository;
+    private final SpaceRepository spaceRepository;
 
     public BookingManager(BookingRepository repository, SpaceRepository spaceRepository) throws IOException {
         this.repository = repository; // Storing the repository
+        this.spaceRepository = spaceRepository;
         repository.initialise();      // Making sure the CSV file and
 
         //      ADDING SPACES
@@ -41,12 +43,19 @@ public class BookingManager {
         lookup_spaces.put(space.getSpaceID(), space);
     }
 
-    public boolean spaceExists(String spaceID) {
+    /*public boolean spaceExists(String spaceID) {
         return lookup_spaces.containsKey(spaceID.toUpperCase());
     }
 
     public Collection<StudySpace> getSpaces() {
         return Collections.unmodifiableCollection(lookup_spaces.values());
+    }*/
+    public synchronized boolean spaceExists(String spaceID) {      // synchronized now
+        return lookup_spaces.containsKey(spaceID.toUpperCase());
+    }
+
+    public synchronized Collection<StudySpace> getSpaces() {       // synchronized now
+        return Collections.unmodifiableList(new ArrayList<>(lookup_spaces.values()));  // a read-only COPY, so later additions can't disturb a reader
     }
 
     public synchronized  Booking processBooking(String studentID, String spaceID, LocalDate date, LocalTime start, LocalTime end) throws IOException {
@@ -74,6 +83,20 @@ public class BookingManager {
             }
         }
         return true;
+    }
+
+    //      ADMIN ACTION: ADDING SPACES
+    public synchronized StudySpace addSpace(String id, String name, int capacity,String type) throws IOException, ValidationException {
+        String spaceID = id.toUpperCase();
+
+        if (spaceExists(spaceID)) {
+            throw new ValidationException("Study space " + spaceID + " already exists.");
+        }
+
+        StudySpace space = SpaceRepository.create(spaceID, name, capacity, type);
+        spaceRepository.append(space);
+        addingSpace(space);
+        return space;
     }
 
 }

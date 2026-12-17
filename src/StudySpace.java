@@ -26,9 +26,12 @@ public abstract class StudySpace {
     public int getCapacity() {
         return capacity;
     }
-
+    //      (GETTING ROOM TYPE)
     public abstract String getRoomType();
-
+    public abstract String getTypeCode();
+    public String toCsvLine() {
+        return spaceID+","+","+capacity+","+getTypeCode();
+    }
     @Override
     public String toString() {
         return spaceID + " - " + name + " (" + getRoomType() + ", capacity " + capacity + ")";

@@ -8,4 +8,9 @@ public class GroupRoom extends StudySpace{
     public String getRoomType() {
         return "Group Room";
     }
+
+    @Override
+    public String getTypeCode() {                    // GroupRoom version
+        return "GROUP";
+    }
 }

@@ -53,13 +53,31 @@ public class SpaceRepository {
             throw new IllegalArgumentException("Capacity must be at least 1");  // reject the line
         }                                                      // end of capacity check
 
-        switch (type) {                                        // choose the subclass from the Type column
+        /*switch (type) {                                        // choose the subclass from the Type column
             case "QUIET":                                      // quiet study room
                 return new QuietRoom(id, name, capacity);      // create it
             case "GROUP":                                      // group study room
                 return new GroupRoom(id, name, capacity);      // create it
             default:                                           // anything else is an error
                 throw new IllegalArgumentException("Unknown room type '" + type + "'");  // reject the line
-        }                                                      // end of switch
+        }                                                      */ //end of switch
+        return create(id, name, capacity, type);
+    }
+
+    public static StudySpace create(String id, String name, int capacity, String type) {
+        switch (type.toUpperCase())
+        {
+            case "QUIET":
+                return new QuietRoom(id, name, capacity);
+            case "GROUP":
+                return new GroupRoom(id, name, capacity);
+            default:
+                throw new IllegalArgumentException("Unknown room type '" + type + "'");
+        }
+    }
+
+    //      APPEND
+    public void append(StudySpace space) throws IOException {
+        CsvUtil.appendLine(filepath, space.toCsvLine());
     }
 }
